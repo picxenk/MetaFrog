@@ -1,0 +1,293 @@
+<div id="about">
+<label>METAFROG</label>
+<h1>Learn how programming languages work by building small ones</h1>
+<p class="lead">MetaFrog is a lightweight JavaScript pattern-matching library and a browser lab for building and running small languages.</p>
+<p>How does a line of text turn into an image or a calculation? Follow a program from the rules that read its input to the operations that execute it, with code and results side by side.</p>
+<div class="entry"><a class="start" href="#basic">Try it in your browser →</a><a href="#setup">Install the library</a></div>
+<h2>How does parsing differ from execution?</h2>
+<p>Reading <code>12 + 3</code> means recognizing two numbers and the operator between them. Representing the expression as a tree lets you decide later whether to evaluate it or translate it into another language.</p>
+<ol class="pipeline"><li>Input<code>12 + 3</code></li><li>Syntax tree<code>Add(12, 3)</code></li><li>Result<code>15</code></li></ol>
+<p>MetaFrog combines strings, regular expressions, arrays and objects into patterns that read and transform input. You define how each language executes the resulting structure in JavaScript. The core is a single module with no external dependencies or build step.</p>
+<h2>One toolkit, six execution models</h2>
+<p>You can draw an image by directing a turtle, computing brightness at each pixel or generating code for a GPU. Edit a program and compare its behavior with the implementation behind it.</p>
+<div class="models">
+<a href="#examples/logo">LOGO<span>Trace a turtle’s path by executing commands in order.</span></a>
+<a href="#examples/forth">Forth<span>Compute pixel brightness with a stack machine.</span></a>
+<a href="#examples/prolog">Prolog<span>Infer family relationships from facts and rules.</span></a>
+<a href="#examples/picotalk">Picotalk<span>Trace how number objects respond to messages.</span></a>
+<a href="#examples/lsystem">L-system<span>Grow branches by rewriting symbols in parallel.</span></a>
+<a href="#examples/flow">Flow<span>Compile a graph of visual effects into a GPU shader.</span></a>
+</div>
+<h2>Build a language step by step</h2>
+<p>The tutorial includes 24 exercises across three courses. Start with pattern composition and tree rewriting in <a href="#basic">MetaFrog basics</a>, then interpret nested commands in <a href="#logo">LOGO</a> or build a stack machine in <a href="#forth">Forth Shader</a>.</p>
+<p>For design comparisons with OMeta, Ohm and Racket, see <a href="#reading">Further reading</a>.</p>
+</div>
+<article id="setup" hidden>
+<label>GETTING STARTED</label><h1>Installation and setup</h1>
+<p>MetaFrog requires no package installation. <a href="./src/index.js" download="metafrog.mjs">Download the library ↓</a></p>
+<h2>01　Prepare your files</h2>
+<p>Save the download as <code>metafrog.mjs</code> in your project directory. Create <code>main.mjs</code> alongside it. No build step is required.</p>
+<pre>my-project/
+├── metafrog.mjs
+└── main.mjs</pre>
+<h2>02　Write your first pattern</h2>
+<p>Paste this code into <code>main.mjs</code>. The regular expression matches a string of digits, and <code>map</code> converts it to a number.</p>
+<pre>import { match, map } from "./metafrog.mjs"
+
+const number = map(/[0-9]+/, Number)
+console.log(match(number, "42"))</pre>
+<h2>03　Check the result</h2>
+<p>Install <a href="https://nodejs.org/en/download">Node.js 22 or later</a> and run this command from the project directory:</p>
+<pre>node main.mjs</pre>
+<p>You should see <code>{ ok: true, value: 42 }</code>. Try <code>"42px"</code> to see what happens when only part of the input matches.</p>
+<details><summary>Run in a browser</summary>
+<p>Create <code>index.html</code> in the same directory:</p>
+<pre>&lt;!doctype html&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;p&gt;Open the developer console to see the result.&lt;/p&gt;
+&lt;script type="module" src="./main.mjs"&gt;&lt;/script&gt;</pre>
+<p>With Python 3 installed, start a server and check the developer console on the <a href="http://127.0.0.1:8000/">local page</a>.</p>
+<pre>python3 -m http.server 8000 --bind 127.0.0.1</pre></details>
+<details><summary>Working from the repository</summary>
+<p>In <code>main.mjs</code> at the repository root, import from <code>"./src/index.js"</code>. With Node.js 22+, npm and Python 3, run the tests and serve the manual:</p>
+<pre>npm test
+npm start</pre>
+<p><a href="http://127.0.0.1:8080/?lang=en">Open the manual</a>. Press Ctrl+C in the terminal to stop the server.</p></details>
+<a class="start" href="#basic">Start the interactive tutorial →</a>
+</article>
+<template id="cheatsheet">
+<div class="sheet"><code>match(pattern, input)</code> Checks the entire input.
+<pre>match("hi", "hi")  → { ok: true, value: "hi" }
+match("hi", "hi!") → { ok: false, at: 2, path: [], expected: ["&lt;end&gt;"] }</pre>
+<small><b>at</b> zero-based failure position · <b>path</b> nested input path · <b>expected</b> expected patterns</small></div>
+<p class="sheetKey">The examples show only the <code>value</code> of a successful match.</p>
+<div class="sheetRows">
+<h3>Basic patterns</h3>
+<div><code>"text" · /regex/</code><span>Read text starting at the current position.</span><pre>match(/\d+/, "42") → "42"</pre></div>
+<div><code>[p, q]</code><span>Match in order and collect results in an array.</span><pre>match(["@", /[a-z]+/], "@fox") → ["@", "fox"]</pre></div>
+<div><code>{ key: p }</code><span>Check the specified properties and return the original object.</span><pre>match({ x: 1 }, { x: 1, y: 2 }) → { x: 1, y: 2 }</pre></div>
+<h3>Choice and repetition</h3>
+<div><code>or(p, q, …)</code><span>Choose the first successful pattern from left to right.</span><pre>match(or("a", "b"), "b") → "b"</pre></div>
+<div><code>many(p)</code><span>Match as many times as possible, including zero.</span><pre>match(many("a"), "aa") → ["a", "a"]</pre></div>
+<div><code>not(p)</code><span>Succeed only when p fails, without consuming input.</span><pre>match([not("x"), /./], "a") → [undefined, "a"]</pre></div>
+<h3>Transformation and recursion</h3>
+<div><code>map(p, fn)</code><span>Apply a function to the matched value.</span><pre>match(map(/\d+/, Number), "42") → 42</pre></div>
+<div><code>capture(name, p?)</code><span>Name the result. Omit p to capture one unit or an entire property value.</span><pre>const user = map({ name: capture("n") }, (_, c) => c.n)
+match(user, { name: "Kim" }) → "Kim"</pre></div>
+<div><code>lazy(() => p)</code><span>Build the pattern on first use. Consume input before recurring.</span><pre>const p = lazy(() => or("x", ["(", p, ")"]))
+match(p, "(x)") → ["(", "x", ")"]</pre></div>
+</div></template>
+
+<div id="reading" hidden>
+<label>RELATED WORK</label> <a class="paper" href="RELATED-WORK.en.md" download>Download Markdown ↓</a>
+<h1>MetaFrog and the history of language implementation tools</h1>
+<p><strong>How common is it to build several example languages on top of one metalanguage?</strong></p>
+<p>Building many languages on a shared foundation has a long history in compiler research and programming language education. What varies is the layer they share. OMeta provides pattern matching, Racket provides language extension mechanisms, and Truffle provides execution and optimization infrastructure. Educational collections approach the same question by comparing interpreters, sometimes without a common engine.</p>
+<p>The closest parallels to MetaFrog are <strong>OMeta’s generalized pattern matching</strong>, <strong>Beautiful Racket’s approach to building languages</strong>, and <strong>Programming Languages Zoo’s comparative approach</strong>. MetaFrog combines them with interactive experiments in a browser. This is a qualitative comparison of representative projects, not a survey that establishes how rare or original the combination is.</p>
+<h2>1. What do implementations share?</h2>
+<p>A metalanguage describes the rules of another language. A language implementation framework provides tools to process or execute those rules. A textbook or example collection determines which implementations to compare and in what order. These roles explain why different parts of MetaFrog have different precedents.</p>
+<div class="comparison"><table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Shared foundation</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>META II</td>
+<td>Syntax-directed translation and a virtual machine</td>
+<td>Compiler generation and self-description</td>
+</tr>
+<tr>
+<td>OMeta</td>
+<td>Pattern matching over arbitrary data</td>
+<td>Unified parsing and structural transformation</td>
+</tr>
+<tr>
+<td>Ohm</td>
+<td>Semantic operations separate from grammar</td>
+<td>Grammar reuse and analysis tools</td>
+</tr>
+<tr>
+<td>Racket / Beautiful Racket</td>
+<td>Readers, syntax objects, macros and modules</td>
+<td>Building new languages within a host</td>
+</tr>
+<tr>
+<td>Programming Languages Zoo</td>
+<td>Small OCaml implementations</td>
+<td>Comparing computational models</td>
+</tr>
+<tr>
+<td>EOPL</td>
+<td>Incremental changes to interpreters</td>
+<td>Analyzing language features and their interactions</td>
+</tr>
+<tr>
+<td>Rascal / Spoofax</td>
+<td>Analysis and transformation tools or a language workbench</td>
+<td>Building language tools and development environments</td>
+</tr>
+<tr>
+<td>GraalVM Truffle</td>
+<td>Execution nodes, specialization and runtime integration</td>
+<td>Performance and interoperability</td>
+</tr>
+<tr>
+<td>MetaFrog</td>
+<td>JavaScript patterns and a browser playground</td>
+<td>Comparing execution models with shared syntax tools</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. From translation rules to general patterns</h2>
+<h3>META II — a small core and bootstrapping</h3>
+<p>Val Schorre’s 1964 META II metacompiler combines syntax recognition with instructions for generating output. Rules translate into instructions for a machine that can in turn build other compilers. Crucially, META II can describe itself. Given an initial implementation, it can generate the next version of its own compiler, a process known as bootstrapping.</p>
+<p>MetaFrog also supports several languages on a small foundation, but JavaScript still defines and executes its patterns. Flow generates GLSL; that does not mean MetaFrog can process its own definition. The latter remains an open design question.</p>
+<p>References: <a href="https://doi.org/10.1145/800257.808896">Schorre, META II: A Syntax-Oriented Compiler Writing Language (1964)</a> · <a href="https://www.bayfronttechnologies.com/mc_tutorial.html">James M. Neighbors, Tutorial on Metacompilers</a></p>
+<h3>PEG and OMeta — a common basis for parsing and tree transformation</h3>
+<p>Bryan Ford’s parsing expression grammars give alternatives a priority. In <code>A / B</code>, if A succeeds, B is never tried. MetaFrog’s <code>or</code> follows this rule. For instance, <code>[or("a", "ab"), "c"]</code> fails on <code>"abc"</code>. Once <code>"a"</code> succeeds, a later failure does not reopen the choice. Sharing this rule does not imply identical performance or memory use.</p>
+<p>Alessandro Warth and Ian Piumarta’s OMeta extends pattern matching beyond characters. A single grammar formalism can parse text into a syntax tree, recognize the shape of that tree and transform it into another tree or code. This generalization is the closest technical parallel to MetaFrog.</p>
+<div class="comparison"><table>
+<thead>
+<tr>
+<th>Design dimension</th>
+<th>OMeta/JS</th>
+<th>MetaFrog today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rules</td>
+<td>Dedicated syntax and host actions</td>
+<td>JavaScript values and combinators</td>
+</tr>
+<tr>
+<td>Reuse</td>
+<td>Parameterized rules and grammar inheritance</td>
+<td>Functions, modules and pattern composition</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>Characters and structured data</td>
+<td>Strings, token arrays, objects and individual values</td>
+</tr>
+<tr>
+<td>Transformation</td>
+<td>Semantic actions in grammar rules</td>
+<td><code>map</code> and <code>capture</code> callbacks</td>
+</tr>
+<tr>
+<td>Left recursion</td>
+<td>Supported</td>
+<td>Re-entry at the same position raises an error</td>
+</tr>
+<tr>
+<td>Preparation</td>
+<td>Translation of OMeta grammar</td>
+<td>Patterns constructed directly in a JS module</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without a separate syntax, users can generate rules with ordinary JavaScript functions. The tradeoff is that behavior hidden in those functions is harder to analyze statically. A <code>map</code> callback may run during a partial match. If an enclosing pattern later fails, external side effects cannot be rolled back.</p>
+<p>References: <a href="https://bford.info/pub/lang/peg/">Ford, Parsing Expression Grammars (2004)</a> · <a href="https://tinlizzie.org/~awarth/papers/dls07.pdf">Warth &amp; Piumarta, OMeta: an Object-Oriented Language for Pattern Matching (2007, PDF)</a></p>
+<h3>Ohm — separating syntax and semantics</h3>
+<p>Ohm separates semantic actions from grammar definitions. A single grammar can support independent operations for tree construction, evaluation and printing. The Ohm Editor visualizes how rules match input. MetaFrog examples typically attach <code>map</code> to patterns, build the necessary values directly and pass them to an interpreter or compiler.</p>
+<p>The tools also focus attention on different questions. The Ohm Editor asks <strong>which rules recognized this input?</strong> Forth and Flow in MetaFrog ask <strong>what stack state or GPU code does the recognized program produce?</strong> MetaFrog currently has no general parser trace shared across all languages.</p>
+<p>References: <a href="https://ohmjs.org/docs/intro">Ohm documentation</a> · <a href="https://ohmjs.org/editor/">Ohm Editor</a></p>
+<h2>3. Learning languages by building them</h2>
+<h3>Racket and Beautiful Racket — language creation as a unit of study</h3>
+<p>Racket provides readers, syntax objects, hygienic macros and modules for changing language notation and expansion rules. Matthew Butterick’s Beautiful Racket builds Stacker, Brainfuck, BASIC, JSONic and HDL on this foundation. Completing several distinct languages with one toolkit closely parallels MetaFrog’s curriculum.</p>
+<p>Stacker and MetaFrog’s Forth illustrate different implementation strategies. Stacker focuses on turning input into forms Racket can expand and execute. Forth directly constructs a word dictionary and data stack in JavaScript. One exposes the extension mechanisms of the host; the other exposes the state transitions of a virtual machine.</p>
+<p>References: <a href="https://docs.racket-lang.org/guide/languages.html">Racket Guide: Creating Languages</a> · <a href="https://beautifulracket.com/">Beautiful Racket</a> · <a href="https://beautifulracket.com/stacker/intro.html">Stacker</a></p>
+<h3>Programming Languages Zoo — comparing computational models</h3>
+<p>Andrej Bauer’s Programming Languages Zoo collects small OCaml implementations illustrating different language concepts. The key comparison is the relationship between expressions, environments, values and evaluators. Using the same host language makes it easier to see which data structures each model requires.</p>
+<p>MetaFrog likewise exposes differences in execution state. LOGO needs position and heading, Forth needs a stack and dictionary, and Prolog needs variable bindings and remaining goals. The six examples form a comparative study of execution structures rather than six repetitions of the same library tutorial.</p>
+<p>Reference: <a href="https://plzoo.andrej.com/">Programming Languages Zoo</a></p>
+<h3>EOPL and PLAI — deepening one semantic model</h3>
+<p>Essentials of Programming Languages (EOPL) varies interpreters to examine environments, stores, continuations and type systems. Programming Languages: Application and Interpretation (PLAI) also tests hypotheses about language behavior through implementation and execution.</p>
+<p>Where MetaFrog currently compares paradigms side by side, these books explore how adding one feature changes existing evaluation rules. Extending Picotalk with general objects and method lookup would enable a similar study of receivers and method environments.</p>
+<p>References: <a href="https://eopl3.com/">EOPL</a> · <a href="https://www.plai.org/">PLAI</a></p>
+<h2>4. Where industrial tools differ</h2>
+<p>Rascal is a metaprogramming language for source analysis and transformation. Spoofax is a workbench that connects language definitions, including syntax and name resolution, to development tools. Both address how to reuse language knowledge beyond parsing for analysis and editing.</p>
+<p>GraalVM Truffle shares another layer. Language implementers define execution nodes and specializations that the compiler and runtime can use to optimize execution. In MetaFrog, Flow runs on the GPU because its own compiler emits GLSL. That optimization does not automatically extend to the other five languages.</p>
+<p>References: <a href="https://www.rascal-mpl.org/">Rascal</a> · <a href="https://spoofax.dev/">Spoofax</a> · <a href="https://www.graalvm.org/latest/graalvm-as-a-platform/language-implementation-framework/">Truffle Language Implementation Framework</a></p>
+<h2>5. MetaFrog’s architecture</h2>
+<p>The core is a JavaScript pattern library with no runtime dependencies. <code>match</code> checks the entire input. <code>or</code>, <code>many</code>, <code>not</code> and <code>lazy</code> compose recognition rules. <code>capture</code> and <code>map</code> structure the values. Tokenization, intermediate representations and evaluation strategies vary by language.</p>
+<div class="comparison"><table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Recognized structure</th>
+<th>Execution model and observable result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#examples/logo">LOGO</a></td>
+<td>Nested commands and loops</td>
+<td>Command tree traversal → turtle path</td>
+</tr>
+<tr>
+<td><a href="#examples/forth">Forth</a></td>
+<td>Numbers and words</td>
+<td>Dictionary lookup and stack operations → brightness</td>
+</tr>
+<tr>
+<td><a href="#examples/prolog">Prolog</a></td>
+<td>Facts, rules and queries</td>
+<td>Flat-term unification and depth-first search → bindings</td>
+</tr>
+<tr>
+<td><a href="#examples/picotalk">Picotalk</a></td>
+<td>Unary and binary messages</td>
+<td>Numeric receivers and method lookup → message trace</td>
+</tr>
+<tr>
+<td><a href="#examples/lsystem">L-system</a></td>
+<td>Axiom, angle, generations and rules</td>
+<td>Parallel rewriting → branching geometry</td>
+</tr>
+<tr>
+<td><a href="#examples/flow">Flow</a></td>
+<td>Declarations, pipelines and expressions</td>
+<td>Dataflow graph → GLSL → WebGL 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Forth and Flow produce similar visual results by very different means. Forth interprets a program per pixel and updates a stack. Flow analyzes connections, generates shader code and lets the GPU evaluate each fragment. The contrast highlights <strong>when a program is translated and into what representation</strong>, rather than just the resulting image.</p>
+<h2>6. Open questions for a general metalanguage</h2>
+<p>The most productive comparison with OMeta concerns how much of the same abstraction remains useful after parsing. This example uses existing object patterns to evaluate an addition tree without introducing a new API.</p>
+<pre><code class="language-js">import { match, map, capture, or } from &quot;./src/index.js&quot;
+
+const rules = or(
+  map({ type: &quot;Number&quot;, value: capture(&quot;n&quot;) },
+      (_, { n }) =&gt; n),
+  map({ type: &quot;Add&quot;, left: capture(&quot;a&quot;), right: capture(&quot;b&quot;) },
+      (_, { a, b }) =&gt; evaluate(a) + evaluate(b))
+)
+
+function evaluate(tree) {
+  const result = match(rules, tree)
+  if (!result.ok) throw Error(&quot;Unknown syntax node&quot;)
+  return result.value
+}
+
+evaluate({
+  type: &quot;Add&quot;,
+  left: { type: &quot;Number&quot;, value: 12 },
+  right: { type: &quot;Number&quot;, value: 3 }
+}) // 15
+</code></pre>
+<p>MetaFrog recognizes node shapes and selects rules. JavaScript handles recursion, addition and errors. That boundary suggests three directions for further work.</p>
+<ol>
+<li><strong>Reusable transformations.</strong> How much traversal and capture logic can evaluation, constant folding and code generation share?</li>
+<li><strong>Observability.</strong> Can we record choice, failure positions and capture rollback in a common format alongside language-specific stacks and graphs?</li>
+<li><strong>A small core.</strong> Can analysis and tracing remain optional modules while preserving single-file use?</li>
+</ol>
+<h2>7. Assessment</h2>
+<p>MetaFrog combines a JavaScript pattern library, a comparative collection of small languages and a browser environment for observing execution. Its value lies in connecting these three roles.</p>
+<p>The most useful measure is <strong>how clearly an abstraction learned in one language transfers to another execution model</strong>. As more semantic machinery becomes shared, the challenge is to preserve the distinctive computation each language illustrates.</p>
+</div>

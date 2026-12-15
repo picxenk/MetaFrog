@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MetaFrog · 개구리 시안</title>
+<style>
+body{margin:5vh auto;width:min(94%,960px);font:15px system-ui;background:#f5fcf6;color:#193e30}
+h1{letter-spacing:-1px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+button,section{background:white;border:1px solid #cde5d4;border-radius:14px;color:inherit;font:inherit;padding:20px}
+button{cursor:pointer}button[aria-pressed=true]{outline:2px solid #23945b;background:#ecfaef}
+svg{display:block;width:150px;margin:0 auto 14px;color:#288356}
+section{margin:22px 0;display:flex;align-items:center;justify-content:space-between;background:transparent}
+section svg{margin:0;width:32%;max-width:175px}small{color:#207e51;font-weight:bold}h2{margin:6px 0}
+</style>
+<h1>MetaFrog · 개구리 시안</h1>
+<p>시안을 선택하면 아래에서 매뉴얼 제목과 함께 볼 수 있어요.</p>
+<main></main>
+<section><div><small>BASIC · STEP 01 / 08</small><h2>첫 번째 패턴 만들기</h2>문자열은 처음부터 끝까지 정확히 같아야 해요.</div><svg viewBox="0 0 160 100"></svg></section>
+<script>
+const designs=[
+["J　통통한 픽셀",`<g fill="none" stroke="currentColor" stroke-width="5" shape-rendering="crispEdges"><path d="M35 45h5V30h5v-5h20v5h5v5h20v-5h5v-5h20v5h5v15h5v20h-5v10h-10v5H50v-5H40V65h-5Z"/><path d="M55 35v10m50-10v10M70 60h20"/></g>`],
+["K　동글한 픽셀",`<g fill="none" stroke="currentColor" stroke-width="5" shape-rendering="crispEdges"><path d="M40 45h5V30h5v-5h15v5h5v5h20v-5h5v-5h15v5h5v15h5v20h-5v10h-10v5H95v5H65v-5H55v-5H45V65h-5Z"/><path d="M60 35v10m40-10v10M70 60h20"/></g>`],
+["L　미니 찹쌀떡",`<g fill="none" stroke="currentColor" stroke-width="5" shape-rendering="crispEdges"><path d="M45 45h5V30h20v5h20v-5h20v15h5v20h-5v5h-5v5H55v-5h-5v-5h-5Z"/><path d="M60 40v10m40-10v10M72.5 60h15"/></g>`],
+["G　픽셀 윤곽",`<g fill="none" stroke="currentColor" stroke-width="5" shape-rendering="crispEdges"><path d="M20 45h10V25h10V15h20v10h10v5h20v-5h10V15h20v10h10v20h10v25h-10v10h-15v5H45v-5H30V70H20Z"/><path d="M50 30v10m60-10v10M65 60h30"/></g>`],
+["H　굵은 8비트 윤곽",`<g fill="none" stroke="currentColor" stroke-width="8" shape-rendering="crispEdges"><path d="M24 48h8V24h8v-8h24v16h32V16h24v8h8v24h8v24h-16v8H40v-8H24Z"/><path d="M48 28v12m64-12v12M64 60h32"/></g>`],
+["I　얇은 계단 윤곽",`<g fill="none" stroke="currentColor" stroke-width="4" shape-rendering="crispEdges"><path d="M24 44h8V28h4v-8h8v-4h16v4h8v8h24v-8h8v-4h16v4h8v8h4v16h8v20h-4v8h-8v4h-12v4H48v-4H36v-4h-8v-8h-4Z"/><path d="M52 30v8m56-8v8M64 56v4h32v-4"/></g>`],
+["A　실루엣",`<path d="M24 55Q24 40 37 35A19 19 0 0 1 74 27H86A19 19 0 0 1 123 35Q136 40 136 55C136 96 24 96 24 55Z"/><circle cx="55" cy="32" r="6" fill="white"/><circle cx="105" cy="32" r="6" fill="white"/>`],
+["B　한 줄 윤곽",`<g fill="none" stroke="currentColor" stroke-width="5"><path d="M32 42C26 10 64 5 70 31H90C96 5 134 10 128 42C159 98 1 98 32 42Z"/><path d="M51 31v8m58-8v8M67 60h26"/></g>`],
+["C　저해상도",`<path d="M24 40h8V16h32v16h32V16h32v24h8v32h-16v8H40v-8H24Z"/><path fill="#f5fcf6" d="M44 24h8v12h-8zM108 24h8v12h-8zM56 56h48v4H56z"/>`],
+["D　종이접기",`<path fill="#66b487" d="M20 52L42 12 70 32H90L118 12 140 52 80 88Z"/><path d="M20 52H140L80 88Z"/><path fill="#193e30" d="M40 32h12v8H40zM108 32h12v8h-12z"/>`],
+["E　수면 위",`<path d="M26 56Q31 44 38 43A20 20 0 0 1 77 38H83A20 20 0 0 1 122 43Q129 44 134 56Z"/><path d="M15 61h130v4H15zM39 72h36v3H39zM91 72h23v3H91z"/><circle cx="57" cy="38" r="6" fill="white"/><circle cx="103" cy="38" r="6" fill="white"/>`],
+["F　괄호와 눈",`<path fill="none" stroke="currentColor" stroke-width="7" d="M37 20Q5 50 37 80M123 20Q155 50 123 80M57 62H103"/><circle cx="56" cy="35" r="8"/><circle cx="104" cy="35" r="8"/>`]
+]
+for(const [title,shape] of designs){
+ const b=document.createElement("button")
+ b.innerHTML=`<svg viewBox="0 0 160 100" fill="currentColor">${shape}</svg>${title}`
+ b.onclick=()=>{
+  document.querySelectorAll("button").forEach(el=>el.setAttribute("aria-pressed",el===b))
+  document.querySelector("section svg").replaceWith(b.firstChild.cloneNode(true))
+ }
+ document.querySelector("main").append(b)
+}
+document.querySelector("button").click()
+</script></html>

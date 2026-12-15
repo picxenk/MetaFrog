@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetaFrog · 인터랙티브 튜토리얼</title>
+<link rel="stylesheet" href="style.css">
+<div class="aiNotice" role="note">이 프로젝트의 모든 코드와 문서는 AI 모델 <b>GPT-6.3 Astra</b>로 제작했습니다. 오류가 있을 수 있으니 사용 전에 확인해 주세요.</div>
+<header><div class="wrap"><svg width="42" height="36" viewBox="30 10 100 84" role="img" aria-label="픽셀 개구리" color="#288356">
+<g fill="none" stroke="currentColor" stroke-width="5" shape-rendering="crispEdges"><path d="M35 45h5V30h5v-5h20v5h5v5h20v-5h5v-5h20v5h5v15h5v20h-5v10h-10v5H50v-5H40V65h-5Z"/><path d="M55 35v10m50-10v10M70 60h20"/></g>
+</svg><strong>MetaFrog</strong><div class="tabs"><a id="aboutTab" href="#about">소개</a><a id="setupTab" href="#setup">설치</a><a id="guideTab" href="#basic">튜토리얼</a><a id="examplesTab" href="#examples">예제</a><a id="readingTab" href="#reading">더 읽어보기</a></div><button id="docs">☷　API 레퍼런스</button><select id="language" aria-label="언어 / Language"><option value="ko">한국어</option><option value="en">English</option></select></div></header>
+<div id="reading" hidden>
+<label>RELATED WORK</label> <a class="paper" href="RELATED-WORK.md" download>원문 다운로드 · MD ↓</a>
+<h1>MetaFrog와 언어 구현 도구의 계보</h1>
+<p><strong>하나의 메타언어로 여러 예제 언어를 만드는 시도는 얼마나 흔한가?</strong></p>
+<p>하나의 기반 도구로 여러 언어를 구현하는 방식은 컴파일러 연구와 프로그래밍 언어 교육에서 오래된 전통이다. 다만 도구마다 공유하는 대상이 다르다. OMeta는 패턴 매칭을, Racket은 언어 확장 장치를, Truffle은 실행과 최적화 기반을 제공한다. 교육용 언어 모음은 공통 엔진 없이도 여러 인터프리터를 비교하는 방식으로 같은 질문을 다룬다.</p>
+<p>MetaFrog는 기술적으로는 <strong>OMeta의 범용 패턴 매칭</strong>, 교육적으로는 <strong>Beautiful Racket의 언어 제작 과정</strong>과 <strong>Programming Languages Zoo의 비교 방식</strong>에 가깝다. 여기에 브라우저에서 실행 결과를 직접 조작하는 환경을 결합했다. 아래 비교는 대표 사례를 대상으로 한 정성적 분석이다. 이 조합이 얼마나 드문지 수치로 추정하거나 최초의 시도라고 주장할 근거는 없다.</p>
+<h2>1. 비교 기준: 무엇을 공통화하는가</h2>
+<p>메타언어는 다른 언어의 규칙을 기술하는 언어다. 언어 구현 프레임워크는 그 규칙을 처리하거나 실행하는 기반을 제공한다. 교재와 예제 모음은 여러 구현을 어떤 순서와 관점으로 비교할지 결정한다. 세 역할을 구분해야 MetaFrog의 어느 부분이 어떤 선행 사례와 닮았는지 설명할 수 있다.</p>
+<div class="comparison"><table>
+<thead>
+<tr>
+<th>사례</th>
+<th>공유하는 핵심 요소</th>
+<th>여러 언어를 구현하는 목적</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>META II</td>
+<td>구문 지향 번역 규칙과 가상 기계</td>
+<td>컴파일러 생성과 자기 기술</td>
+</tr>
+<tr>
+<td>OMeta</td>
+<td>임의의 데이터에 대한 패턴 매칭</td>
+<td>파싱과 구조 변환의 통합</td>
+</tr>
+<tr>
+<td>Ohm</td>
+<td>문법과 별도로 정의하는 의미 연산</td>
+<td>문법 재사용과 분석 도구 제작</td>
+</tr>
+<tr>
+<td>Racket / Beautiful Racket</td>
+<td>리더, 구문 객체, 매크로, 모듈</td>
+<td>호스트 언어 안에서 새 언어 구축</td>
+</tr>
+<tr>
+<td>Programming Languages Zoo</td>
+<td>OCaml로 작성한 작은 구현들의 모음</td>
+<td>계산 모델과 구현 기법 비교</td>
+</tr>
+<tr>
+<td>EOPL</td>
+<td>인터프리터를 점진적으로 변형하는 교육 방식</td>
+<td>언어 기능의 의미와 상호작용 분석</td>
+</tr>
+<tr>
+<td>Rascal / Spoofax</td>
+<td>언어 분석·변환 도구 또는 언어 워크벤치</td>
+<td>언어 도구와 개발 환경 구축</td>
+</tr>
+<tr>
+<td>GraalVM Truffle</td>
+<td>실행 노드, 특수화, 런타임 연동</td>
+<td>고성능 실행과 언어 간 상호운용</td>
+</tr>
+<tr>
+<td>MetaFrog</td>
+<td>JavaScript 패턴 라이브러리와 웹 실험 환경</td>
+<td>공통 문법 도구로 서로 다른 실행 모델 비교</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. 기술적 계보: 번역 규칙에서 범용 패턴으로</h2>
+<h3>META II — 작은 코어와 부트스트래핑</h3>
+<p>Val Schorre가 1964년에 발표한 META II는 구문을 인식하는 규칙과 출력을 생성하는 지시를 함께 기술하는 메타컴파일러다. 규칙을 기계가 실행할 수 있는 명령으로 번역하고, 그 기계를 이용해 다른 컴파일러를 구축한다. 특히 META II 자체를 META II로 기술할 수 있다는 점이 중요하다. 초기 구현을 확보한 뒤 그 구현으로 다음 버전의 컴파일러를 생성하는 부트스트래핑이 가능해진다.</p>
+<p>MetaFrog 역시 작은 기반 위에 여러 언어를 올린다. 그러나 현재 패턴의 정의와 실행은 JavaScript에 의존한다. Flow가 GLSL을 생성한다는 사실과 MetaFrog가 자기 자신의 정의를 처리할 수 있다는 주장은 별개다. 전자는 구현되어 있고 후자는 아직 연구 과제다.</p>
+<p>참고: <a href="https://doi.org/10.1145/800257.808896">Schorre, META II: A Syntax-Oriented Compiler Writing Language (1964)</a> · <a href="https://www.bayfronttechnologies.com/mc_tutorial.html">James M. Neighbors, Tutorial on Metacompilers</a></p>
+<h3>PEG와 OMeta — 파서와 트리 변환기의 공통 기반</h3>
+<p>Bryan Ford의 PEG는 대안에 우선순위를 부여한다. <code>A / B</code>에서 A가 성공하면 B는 시도하지 않는다. MetaFrog의 <code>or</code>도 이 규칙을 따른다. 예컨대 <code>[or("a", "ab"), "c"]</code>는 <code>"abc"</code>에 실패한다. 첫 대안 <code>"a"</code>가 성공한 뒤 다음 패턴이 실패해도 이미 확정한 선택으로 돌아가지 않기 때문이다. 이런 선택 규칙이 같다는 사실만으로 구현의 성능이나 메모리 특성까지 같아지는 것은 아니다.</p>
+<p>Alessandro Warth와 Ian Piumarta의 OMeta는 패턴의 입력을 문자에 한정하지 않았다. 문자열에서 구문 트리를 만들고, 그 트리의 구조를 다시 인식해 다른 트리나 코드로 변환하는 작업을 공통 문법 체계로 표현한다. 이 일반화가 MetaFrog에 가장 직접적인 기술적 비교점이다.</p>
+<div class="comparison"><table>
+<thead>
+<tr>
+<th>설계 차원</th>
+<th>OMeta/JS</th>
+<th>현재 MetaFrog</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>규칙 표현</td>
+<td>전용 문법과 호스트 언어의 액션</td>
+<td>JavaScript 값과 조합 함수</td>
+</tr>
+<tr>
+<td>재사용</td>
+<td>매개변수화된 규칙과 문법 상속</td>
+<td>함수, 모듈, 패턴 조합</td>
+</tr>
+<tr>
+<td>입력</td>
+<td>문자와 구조화된 데이터</td>
+<td>문자열, 토큰 배열, 객체, 단일 값</td>
+</tr>
+<tr>
+<td>변환</td>
+<td>문법 안의 의미 액션</td>
+<td><code>map</code>과 <code>capture</code> 콜백</td>
+</tr>
+<tr>
+<td>좌재귀</td>
+<td>좌재귀 처리 지원</td>
+<td>같은 위치의 재귀 진입을 감지해 오류 처리</td>
+</tr>
+<tr>
+<td>실행 준비</td>
+<td>OMeta 문법을 번역하는 단계</td>
+<td>JavaScript 모듈에서 패턴을 직접 구성</td>
+</tr>
+</tbody>
+</table></div>
+<p>전용 문법을 생략하면 언어 사용자는 별도 도구 없이 JavaScript 함수로 규칙을 생성할 수 있다. 반대로 호스트 함수 내부에 숨은 동작은 문법만 보고 분석하기 어렵다. 특히 <code>map</code>의 콜백이 부분 매칭 도중 실행되면 상위 규칙이 나중에 실패해도 외부 부작용은 되돌릴 수 없다. 간결한 구현과 정적 분석 가능성 사이의 절충이다.</p>
+<p>참고: <a href="https://bford.info/pub/lang/peg/">Ford, Parsing Expression Grammars (2004)</a> · <a href="https://tinlizzie.org/~awarth/papers/dls07.pdf">Warth &amp; Piumarta, OMeta: an Object-Oriented Language for Pattern Matching (2007, PDF)</a></p>
+<h3>Ohm — 문법과 의미론의 분리</h3>
+<p>Ohm은 문법에서 의미 액션을 분리한다. 같은 문법에 구문 트리 생성, 평가, 출력 같은 연산을 독립적으로 연결할 수 있다. Ohm Editor는 입력에 규칙이 적용되는 과정을 시각화한다. 반면 MetaFrog의 예제는 패턴에 <code>map</code>을 붙여 필요한 값을 즉시 만들고, 결과를 개별 실행기나 컴파일러로 넘기는 경우가 많다.</p>
+<p>차이는 관찰 대상에서도 드러난다. Ohm Editor에서는 <strong>어떤 규칙이 이 입력을 인식했는가</strong>를 살핀다. MetaFrog의 Forth와 Flow에서는 <strong>인식된 프로그램이 어떤 스택 상태나 GPU 코드를 만드는가</strong>를 살핀다. 현재 MetaFrog에는 모든 언어에 공통으로 적용되는 파싱 추적기가 없다.</p>
+<p>참고: <a href="https://ohmjs.org/docs/intro">Ohm 문서</a> · <a href="https://ohmjs.org/editor/">Ohm Editor</a></p>
+<h2>3. 교육적 계보: 언어를 만들어 언어를 이해하기</h2>
+<h3>Racket과 Beautiful Racket — 언어 제작을 교육 단위로</h3>
+<p>Racket은 입력을 구문 객체로 읽는 리더, 위생적 매크로, 모듈 시스템을 통해 언어의 표기와 확장 규칙을 바꿀 수 있다. Matthew Butterick의 Beautiful Racket은 이 기반 위에서 Stacker, Brainfuck, BASIC, JSONic, HDL 같은 언어를 구현한다. 하나의 도구로 성격이 다른 언어를 완성해 보는 구성은 MetaFrog와 가장 가깝다.</p>
+<p>Stacker와 MetaFrog의 Forth를 비교하면 구현 전략의 차이가 선명하다. Stacker에서는 입력을 Racket이 확장하고 실행할 수 있는 형태로 바꾸는 과정이 핵심이다. Forth에서는 Word 사전과 데이터 스택을 JavaScript로 직접 구성한다. 전자는 호스트 언어의 확장 장치를, 후자는 가상 기계의 상태 변화를 학습자에게 노출한다.</p>
+<p>참고: <a href="https://docs.racket-lang.org/guide/languages.html">Racket Guide: Creating Languages</a> · <a href="https://beautifulracket.com/">Beautiful Racket</a> · <a href="https://beautifulracket.com/stacker/intro.html">Stacker</a></p>
+<h3>Programming Languages Zoo — 여러 계산 모델의 수평 비교</h3>
+<p>Andrej Bauer의 Programming Languages Zoo는 서로 다른 언어 개념을 설명하는 작은 OCaml 구현을 모았다. 여기서 비교의 단위는 파서의 기능 수가 아니라 표현식, 환경, 값, 평가기의 관계다. 공통 구현 언어를 사용하면 호스트 언어의 차이를 줄이고 각 계산 모델이 요구하는 자료구조에 집중할 수 있다.</p>
+<p>MetaFrog 역시 언어마다 실행에 필요한 상태가 어떻게 달라지는지 보여준다. LOGO에는 위치와 방향이, Forth에는 스택과 사전이, Prolog에는 변수 바인딩과 남은 목표가 필요하다. 이 관점에서 여섯 예제는 라이브러리 사용법을 반복하는 대신 서로 다른 실행 구조를 비교하는 사례집이 된다.</p>
+<p>참고: <a href="https://plzoo.andrej.com/">Programming Languages Zoo</a></p>
+<h3>EOPL과 PLAI — 하나의 의미론을 수직으로 심화하기</h3>
+<p>Essentials of Programming Languages(EOPL)는 인터프리터를 변형하며 환경, 저장소, 연속, 타입 시스템 등의 개념을 분석한다. Programming Languages: Application and Interpretation(PLAI) 역시 언어의 동작에 대한 가설을 세우고 구현과 실행을 통해 검토한다.</p>
+<p>MetaFrog가 현재 여러 패러다임을 수평으로 비교한다면, 이 교재들은 하나의 언어 기능을 추가했을 때 기존 평가 규칙이 어떻게 바뀌는지 깊게 추적한다. 예를 들어 Picotalk의 메시지 전송을 일반 객체와 메서드 탐색으로 확장한다면, 수신자와 메서드 환경의 관계를 설명하는 수직적 사례가 된다.</p>
+<p>참고: <a href="https://eopl3.com/">EOPL</a> · <a href="https://www.plai.org/">PLAI</a></p>
+<h2>4. 산업용 도구와의 경계</h2>
+<p>Rascal은 소스 분석과 변환을 위한 메타프로그래밍 언어이고, Spoofax는 문법과 이름 해석 등 언어 정의를 개발 도구에 연결하는 워크벤치다. 두 프로젝트는 파싱 이후에도 분석과 편집에 필요한 언어 지식을 재사용하는 문제를 다룬다.</p>
+<p>GraalVM의 Truffle은 다른 층을 공통화한다. 언어 구현자가 실행 노드와 특수화 규칙을 정의하면 런타임과 컴파일러가 실행 최적화에 활용한다. 이 접근은 여러 언어가 실행 인프라를 공유하도록 한다. MetaFrog의 Flow가 GPU에서 동작하는 이유는 Flow 전용 컴파일러가 GLSL을 생성하기 때문이다. 이 최적화가 다른 다섯 언어에 자동으로 적용되지는 않는다.</p>
+<p>참고: <a href="https://www.rascal-mpl.org/">Rascal</a> · <a href="https://spoofax.dev/">Spoofax</a> · <a href="https://www.graalvm.org/latest/graalvm-as-a-platform/language-implementation-framework/">Truffle Language Implementation Framework</a></p>
+<h2>5. MetaFrog의 실제 아키텍처</h2>
+<p>현재 코어는 외부 런타임 의존성이 없는 JavaScript 패턴 라이브러리다. <code>match</code>는 전체 입력의 일치 여부를 판단하고, <code>or</code>, <code>many</code>, <code>not</code>, <code>lazy</code>는 인식 규칙을 조합한다. <code>capture</code>와 <code>map</code>은 인식한 값을 구조화한다. 이 계층까지는 공통이지만 토큰화, 중간 표현, 평가 전략은 언어마다 다르다.</p>
+<div class="comparison"><table>
+<thead>
+<tr>
+<th>응용 언어</th>
+<th>패턴으로 인식하는 구조</th>
+<th>언어별 실행 모델과 관찰 대상</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#examples/logo">LOGO</a></td>
+<td>중첩된 명령과 반복 블록</td>
+<td>명령 트리 순회 → 거북이의 경로</td>
+</tr>
+<tr>
+<td><a href="#examples/forth">Forth</a></td>
+<td>숫자와 Word의 열</td>
+<td>사전 조회와 스택 연산 → 픽셀 밝기</td>
+</tr>
+<tr>
+<td><a href="#examples/prolog">Prolog</a></td>
+<td>사실, 규칙, 질의</td>
+<td>평면 항의 통일화와 깊이 우선 탐색 → 변수 바인딩</td>
+</tr>
+<tr>
+<td><a href="#examples/picotalk">Picotalk</a></td>
+<td>단항·이항 메시지 열</td>
+<td>숫자 수신자와 메서드 조회 → 전송 기록</td>
+</tr>
+<tr>
+<td><a href="#examples/lsystem">L-system</a></td>
+<td>공리, 각도, 세대 수, 치환 규칙</td>
+<td>세대별 병렬 재작성 → 가지 구조</td>
+</tr>
+<tr>
+<td><a href="#examples/flow">Flow</a></td>
+<td>선언, 파이프라인, 수식</td>
+<td>데이터플로 그래프 → GLSL → WebGL 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>특히 Forth와 Flow는 같은 종류의 시각적 결과를 전혀 다른 방식으로 만든다. Forth에서는 픽셀마다 프로그램을 해석하며 스택을 갱신한다. Flow에서는 노드 연결을 분석해 셰이더 코드를 생성하고, GPU가 각 프래그먼트를 평가한다. 이 대비를 통해 인터프리터와 컴파일러의 차이를 결과 이미지가 아닌 <strong>프로그램을 언제 어떤 표현으로 바꾸는가</strong>라는 관점에서 살펴볼 수 있다.</p>
+<h2>6. 범용 메타언어로 확장할 때의 연구 과제</h2>
+<p>OMeta와의 가장 생산적인 비교는 파싱을 마친 뒤에도 같은 추상화를 얼마나 재사용할 수 있는가에 있다. 다음은 별도 API를 추가하지 않고 현재 코어의 객체 패턴으로 덧셈 트리의 평가 규칙을 기술한 예다.</p>
+<pre><code class="language-js">import { match, map, capture, or } from &quot;./src/index.js&quot;
+
+const rules = or(
+  map({ type: &quot;Number&quot;, value: capture(&quot;n&quot;) },
+      (_, { n }) =&gt; n),
+  map({ type: &quot;Add&quot;, left: capture(&quot;a&quot;), right: capture(&quot;b&quot;) },
+      (_, { a, b }) =&gt; evaluate(a) + evaluate(b))
+)
+
+function evaluate(tree) {
+  const result = match(rules, tree)
+  if (!result.ok) throw Error(&quot;알 수 없는 구문 노드&quot;)
+  return result.value
+}
+
+evaluate({
+  type: &quot;Add&quot;,
+  left: { type: &quot;Number&quot;, value: 12 },
+  right: { type: &quot;Number&quot;, value: 3 }
+}) // 15
+</code></pre>
+<p>노드의 형태와 규칙 선택은 MetaFrog가 담당하지만 재귀 호출, 덧셈, 오류 처리는 JavaScript에 남는다. 이 경계를 기준으로 세 가지 확장 방향을 검토할 수 있다.</p>
+<ol>
+<li><strong>구조 변환의 재사용.</strong> 같은 트리에 평가, 상수 접기, 코드 생성을 각각 적용할 때 반복되는 순회와 캡처 처리를 얼마나 줄일 수 있는가?</li>
+<li><strong>실행 과정의 관찰.</strong> 언어별 스택이나 그래프뿐 아니라 패턴 선택, 실패 위치, 캡처 복구를 공통 형식으로 기록할 수 있는가?</li>
+<li><strong>코어의 경량성.</strong> 문법 분석이나 실행 추적 기능을 선택 모듈로 제공하면서 현재의 단일 파일 사용 방식을 유지할 수 있는가?</li>
+</ol>
+<h2>7. 종합 평가</h2>
+<p>MetaFrog의 기술적 위치는 JavaScript에 내장된 패턴 조합 라이브러리, 교육적 위치는 작은 언어의 비교 사례집, 실험 환경으로서의 위치는 브라우저에서 실행 과정을 관찰하는 도구다. 세 역할을 한 프로젝트에서 연결한다는 점에 의의가 있다.</p>
+<p>따라서 선행 사례와 비교할 때 중요한 기준은 구현한 언어의 개수보다 <strong>한 언어에서 배운 추상화를 다른 실행 모델에 얼마나 명료하게 옮길 수 있는가</strong>다. 파싱 이후의 의미론까지 공통화할 때도 각 언어의 고유한 계산 방식이 보존되는지가 다음 설계의 판단 기준이 된다.</p>
+</div>
+<div id="about">
+<label>METAFROG</label>
+<h1>작은 언어를 만들며 배우는 프로그래밍 언어의 원리</h1>
+<p class="lead">MetaFrog는 JavaScript로 문법을 정의하는 경량 패턴 매칭 라이브러리이자, 직접 언어를 구현하고 실행해 보는 웹 실험실입니다.</p>
+<p>프로그램은 어떻게 글자에서 그림이나 계산 결과로 바뀔까요? MetaFrog에서는 입력을 읽는 규칙부터 명령을 실행하는 방식까지, 작은 언어 하나를 구성하는 과정을 코드와 결과로 나란히 살펴볼 수 있습니다.</p>
+<div class="entry"><a class="start" href="#basic">브라우저에서 실습하기 →</a><a href="#setup">라이브러리 설치</a></div>
+<h2>문법과 실행은 어떻게 다를까요?</h2>
+<p>예를 들어 <code>12 + 3</code>이라는 식을 읽으려면 숫자 두 개와 그 사이의 연산자를 구분해야 합니다. 이렇게 읽은 값을 트리로 표현하면 계산을 바로 수행할지, 다른 언어의 코드로 번역할지 나중에 결정할 수 있습니다.</p>
+<ol class="pipeline"><li>입력<code>12 + 3</code></li><li>구조 분석<code>Add(12, 3)</code></li><li>계산 결과<code>15</code></li></ol>
+<p>MetaFrog는 문자열, 정규식, 배열, 객체를 패턴으로 조합해 입력을 읽고 변환합니다. 이렇게 얻은 구조를 실행하는 규칙은 각 언어에 맞게 JavaScript로 작성합니다. 코어는 외부 의존성이나 빌드 과정 없이 모듈 하나로 사용할 수 있습니다.</p>
+<h2>하나의 도구, 여섯 가지 실행 방식</h2>
+<p>같은 그림도 거북이에게 이동 명령을 내리거나, 픽셀마다 밝기를 계산하거나, GPU에서 실행할 코드를 생성해 그릴 수 있습니다. 각 예제에서 프로그램을 바꾸고 구현 코드와 결과를 비교해 보세요.</p>
+<div class="models">
+<a href="#examples/logo">LOGO<span>명령을 순서대로 실행해 거북이의 경로를 그립니다.</span></a>
+<a href="#examples/forth">Forth<span>스택 연산으로 각 픽셀의 밝기를 계산합니다.</span></a>
+<a href="#examples/prolog">Prolog<span>사실과 규칙을 조합해 가족 관계를 추론합니다.</span></a>
+<a href="#examples/picotalk">Picotalk<span>숫자 객체가 메시지를 처리하는 순서를 추적합니다.</span></a>
+<a href="#examples/lsystem">L-system<span>기호를 반복해서 치환하며 나뭇가지를 만듭니다.</span></a>
+<a href="#examples/flow">Flow<span>시각 효과의 연결을 GPU 셰이더 코드로 변환합니다.</span></a>
+</div>
+<h2>단계별로 구현하려면</h2>
+<p>튜토리얼의 24개 실습은 세 과정으로 나뉩니다. <a href="#basic">MetaFrog 기초</a>에서 패턴 조합과 트리 변환을 익힌 뒤, <a href="#logo">LOGO</a>에서 중첩 명령을 실행하거나 <a href="#forth">Forth Shader</a>에서 스택 머신을 구현할 수 있습니다.</p>
+<p>OMeta, Ohm, Racket과의 설계 차이와 관련 연구는 <a href="#reading">더 읽어보기</a>에 정리했습니다.</p>
+</div>
+<div id="examples" class="wrap layout" hidden>
+<aside><b>응용 예제</b><div id="files"></div></aside>
+<div class="example"><label>PLAYGROUND</label><h1></h1><p></p>
+<form id="appForm"><textarea id="program" aria-label="예제 프로그램" spellcheck="false"></textarea>
+<div class="bar"><button type="reset">초기화</button><button class="orange">▶ 실행</button></div></form>
+<iframe hidden title="그래픽 예제"></iframe><canvas id="garden" width="900" height="520" hidden></canvas><pre id="console"></pre>
+<details class="sourcePanel"><summary>구현 코드 보기</summary><div class="bar"><code></code><a download>JS 다운로드 ↓</a></div>
+<pre id="listing" tabindex="0"></pre></details>
+</div></div>
+<article id="setup" hidden>
+<label>GETTING STARTED</label>
+<h1>설치 및 기본 설정</h1>
+<p>MetaFrog는 별도의 패키지 설치 없이 사용할 수 있습니다. <a href="./src/index.js" download="metafrog.mjs">라이브러리 파일 다운로드 ↓</a></p>
+<h2>01　파일 준비하기</h2>
+<p>프로젝트 폴더에 내려받은 파일을 <code>metafrog.mjs</code>로 저장하세요. 같은 폴더에 실행 파일 <code>main.mjs</code>를 만듭니다. 별도의 빌드 과정은 필요하지 않습니다.</p>
+<pre>my-project/
+├── metafrog.mjs
+└── main.mjs</pre>
+<h2>02　첫 패턴 작성하기</h2>
+<p>아래 코드를 <code>main.mjs</code>에 붙여 넣으세요. 정규식으로 숫자 문자열을 찾은 뒤 <code>map</code>을 사용해 숫자로 변환합니다.</p>
+<pre>import { match, map } from "./metafrog.mjs"
+
+const number = map(/[0-9]+/, Number)
+console.log(match(number, "42"))</pre>
+<h2>03　실행 결과 확인하기</h2>
+<p><a href="https://nodejs.org/ko/download">Node.js 22 이상</a>을 설치하고 프로젝트 폴더에서 터미널을 열어 실행하세요.</p>
+<pre>node main.mjs</pre>
+<p>콘솔에 <code>{ ok: true, value: 42 }</code>가 표시되면 정상적으로 실행된 것입니다. 입력을 <code>"42px"</code>로 바꿔 전체 문자열이 일치하지 않을 때의 결과도 확인해 보세요.</p>
+<details><summary>브라우저에서 실행하려면?</summary>
+<p>같은 폴더에 아래 내용으로 <code>index.html</code>을 만듭니다.</p>
+<pre>&lt;!doctype html&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;p&gt;개발자 도구의 콘솔을 열어 보세요.&lt;/p&gt;
+&lt;script type="module" src="./main.mjs"&gt;&lt;/script&gt;</pre>
+<p>Python 3이 설치되어 있다면 아래 명령으로 서버를 시작하고 <a href="http://127.0.0.1:8000/">로컬 페이지</a>의 개발자 도구 콘솔을 확인하세요.</p>
+<pre>python3 -m http.server 8000 --bind 127.0.0.1</pre>
+</details>
+<details><summary>저장소 전체를 받은 경우</summary>
+<p>루트의 <code>main.mjs</code>에서 가져오기 경로를 <code>"./src/index.js"</code>로 바꾸세요. Node.js 22 이상, npm, Python 3이 있으면 아래 명령으로 테스트와 매뉴얼을 실행할 수 있습니다.</p>
+<pre>npm test
+npm start</pre>
+<p><a href="http://127.0.0.1:8080/">매뉴얼 열기</a> · 서버를 종료하려면 터미널에서 Ctrl+C를 누르세요.</p>
+</details>
+<a class="start" href="#basic">인터랙티브 튜토리얼 시작하기　→</a>
+</article>
+<div class="wrap layout">
+<aside><select aria-label="학습 과정"><option value="basic">MetaFrog 기초</option><option value="logo">LOGO 만들기</option><option value="forth">Forth Shader</option></select><b>학습 과정</b><small id="count"></small><progress max="8" value="0"></progress><nav></nav></aside>
+<main>
+<section>
+
+<label id="step"></label><h1></h1><div id="intro"></div></section>
+<div id="logo" hidden><label for="source">LOGO 프로그램</label><textarea id="source" spellcheck="false"></textarea><details><summary>현재까지 만든 공통 코드</summary><pre id="base"></pre></details></div>
+<div class="lab">
+<article><div class="bar"><i>JS</i> editor.js<button id="reset" title="예제 초기화">↺　초기화</button></div>
+<div class="edit"><pre id="paint"></pre><textarea aria-label="예제 코드" spellcheck="false" wrap="off"></textarea></div>
+<footer><small>⌘ / Ctrl + Enter</small><button class="orange" id="run">▶　실행</button></footer></article>
+<div class="output"><div class="bar"><em>›_</em> 실행 결과 <button id="toggle" hidden>AST 보기</button><small id="badge"></small></div><canvas hidden width="640" height="560"></canvas><pre id="result" aria-live="polite"></pre></div>
+</div>
+<pre id="trace" hidden></pre>
+<div class="tip"><b>✦　실습 과제</b><div id="task"></div></div>
+<div class="controls"><button id="prev">←　이전</button><button id="next"></button></div>
+</main></div>
+<dialog aria-labelledby="dialogTitle"><div class="dialogHead"><button id="close">닫기 ×</button><h2 id="dialogTitle">API 레퍼런스</h2></div><div id="list"></div></dialog>
+<template id="cheatsheet">
+<div class="sheet">
+<code>match(패턴, 입력)</code> 입력 전체가 패턴과 일치하는지 검사합니다.
+<pre>match("hi", "hi")  → { ok: true, value: "hi" }
+match("hi", "hi!") → { ok: false, at: 2, path: [], expected: ["&lt;end&gt;"] }</pre>
+<small><b>at</b> 실패 위치(0부터 시작) · <b>path</b> 중첩된 입력의 경로 · <b>expected</b> 예상한 패턴</small>
+</div>
+<p class="sheetKey">아래 예시는 <code>match(패턴, 입력)</code>의 성공 결과에서 <code>value</code>만 표시합니다.</p>
+<div class="sheetRows">
+<h3>기본 패턴</h3>
+<div><code>"문자열" · /정규식/</code><span>현재 위치부터 일치하는 문자열을 읽습니다.</span><pre>match(/\d+/, "42") → "42"</pre></div>
+<div><code>[p, q]</code><span>순서대로 검사하고 결과를 배열로 묶습니다.</span><pre>match(["@", /[a-z]+/], "@fox") → ["@", "fox"]</pre></div>
+<div><code>{ 키: p }</code><span>지정한 속성만 검사하고 원본 객체를 반환합니다.</span><pre>match({ x: 1 }, { x: 1, y: 2 }) → { x: 1, y: 2 }</pre></div>
+<h3>선택과 반복</h3>
+<div><code>or(p, q, …)</code><span>왼쪽부터 처음 성공한 패턴을 선택합니다.</span><pre>match(or("a", "b"), "b") → "b"</pre></div>
+<div><code>many(p)</code><span>더 이상 일치하지 않을 때까지 반복합니다. 0회도 성공입니다.</span><pre>match(many("a"), "aa") → ["a", "a"]</pre></div>
+<div><code>not(p)</code><span>p가 실패할 때만 성공합니다. 입력 위치는 바뀌지 않습니다.</span><pre>match([not("x"), /./], "a") → [undefined, "a"]</pre></div>
+<h3>결과 변환과 재귀</h3>
+<div><code>map(p, fn)</code><span>매칭 결과를 함수에 전달해 새 값으로 변환합니다.</span><pre>match(map(/\d+/, Number), "42") → 42</pre></div>
+<div><code>capture(이름, p?)</code><span>결과에 이름을 붙입니다. p를 생략하면 한 단위 또는 객체 속성 전체를 저장합니다.</span><pre>const user = map({ name: capture("n") }, (_, c) => c.n)
+match(user, { name: "Kim" }) → "Kim"</pre></div>
+<div><code>lazy(() => p)</code><span>처음 사용할 때 패턴을 생성합니다. 재귀 전에 입력을 먼저 읽어야 합니다.</span><pre>const p = lazy(() => or("x", ["(", p, ")"]))
+match(p, "(x)") → ["(", "x", ")"]</pre></div>
+</div>
+</template>
+<script type="module" src="guide.js"></script></html>

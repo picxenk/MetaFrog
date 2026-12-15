@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MetaFrog · Flow</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193e30;font:15px/1.6 system-ui}
+.studio{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+canvas{display:block;width:100%;background:#11243a;border-radius:14px;touch-action:none}
+textarea,pre{display:block;width:100%;background:#17372f;color:#dbfbe6;border:none;border-radius:12px;padding:14px;font:14px/1.7 monospace}
+textarea{min-height:224px;resize:vertical;flex:1}
+section{display:flex;flex-direction:column;gap:10px;min-width:0}
+button,select{font:inherit;border-radius:8px;padding:7px 12px;border:1px solid #cde5d4;background:white;color:inherit;cursor:pointer}
+button:first-child,button[aria-pressed=true]{background:#207e51;color:white}
+button:disabled{opacity:.5}output{display:block;margin:10px 0;color:#21674b}output.error{color:#b63728}
+pre{max-height:250px;overflow:auto}#graph{overflow:auto;margin:14px 0;background:#e6f6ea;border-radius:12px}
+svg{display:block}summary{cursor:pointer;font-weight:bold}details{margin-top:16px}
+@media(max-width:630px){.studio{grid-template-columns:1fr}canvas{max-width:370px;margin:auto}}
+</style>
+<div class="studio"><section>
+<select aria-label="Flow 예제"></select>
+<textarea spellcheck="false" aria-label="Flow 코드"></textarea>
+<div><button id="run">▶ 실행</button> <button id="pause" disabled>일시정지</button> <button id="reset">초기화</button></div>
+</section><canvas width="512" height="512"></canvas></div>
+<output></output>
+<div id="views"><button>노드 그래프</button> <button>AST</button> <button>GLSL</button></div>
+<div id="graph"></div><pre hidden></pre>
+<details open><summary>Flow 문법</summary>
+한 줄에 하나씩 <b>이름 = 소스 | 효과</b>로 정의하고 마지막 줄을 <b>| out</b>으로 끝내세요. # 뒤는 주석입니다. 수식은 (time * 30)처럼 괄호로 묶습니다. 회전은 도 단위, mouse.x와 mouse.y는 0~1입니다.
+<br>소스 · noise, osc, stripes, circle, gradient, previous(이전 프레임)
+<br>변형 · rotate, scale, zoom, translate, repeat, kaleid, pixelate
+<br>합성 · distort, modulate, blend, add, multiply, difference
+<br>색상 · invert, threshold, palette (mint / dusk / ice)
+</details>
+<script type="module" src="studio.js"></script></html>

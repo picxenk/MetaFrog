@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>픽셀 셰이더</title>
+<style>body{max-width:640px;margin:2em auto;background:#f5fcf6;color:#193e30;font:16px system-ui}canvas{width:100%;background:white;image-rendering:pixelated}input{width:75%;padding:8px}form{margin-bottom:16px}pre{overflow:auto}</style>
+<h1>픽셀 셰이더</h1>
+<form><input name="source" aria-label="프로그램"><button>실행</button></form>
+<canvas width="256" height="256"></canvas><pre></pre>
+<script>
+document.querySelector("input").value=new URLSearchParams(location.search).get("source") ?? "X"
+window.onerror=message=>document.querySelector("pre").textContent=message
+</script>
+<script type="module" src="./08-gradient.js"></script></html>
