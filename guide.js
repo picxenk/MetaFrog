@@ -1,7 +1,8 @@
-import {projects,draw} from "./logo.js"
+import {projects} from "./logo.js"
+import {addTurtle,logoFiles} from "./turtle.js"
 import {forth} from "./forth.js"
 import {renderingLessons} from "./rendering.js"
-import {page,main} from "./shader-project.js"
+import {page,main} from "./tutorial-project.js"
 import { basics } from "./basics.js"
 const url=new URL(location.href)
 const lang=url.searchParams.get("lang")||localStorage.getItem("language")||"ko"
@@ -24,11 +25,16 @@ if(en)english.translateLessons(lessons)
 const rendering=renderingLessons(en)
 lessons.splice(20,0,...rendering)
 const chapters=[
-  [14,en?"01 · Language":"01 · 언어 만들기"],
-  [20,en?"02 · Rendering engine":"02 · 렌더링 엔진 만들기"],
-  [23,en?"03 · Integration":"03 · 언어와 엔진 연결하기"]
+  [8,en?"01 · Language":"01 · 언어 만들기"],
+  [12,en?"02 · Turtle engine":"02 · 거북이 엔진 만들기"],
+  [15,en?"03 · Integration":"03 · 언어와 엔진 연결하기"],
+  [17,en?"01 · Language":"01 · 언어 만들기"],
+  [23,en?"02 · Rendering engine":"02 · 렌더링 엔진 만들기"],
+  [26,en?"03 · Integration":"03 · 언어와 엔진 연결하기"]
 ]
 const shader=lessons[24]
+addTurtle(lessons,en)
+const engineOnly=i=>i>=12&&i<15
 shader[5]="X Y +"
 shader[1]=en?"Replace JavaScript math with Forth":"밝기 계산을 Forth로 교체하기"
 shader[2]=en?"Keep render(pixel). Parse once, then start with an empty stack at each coordinate. X and Y push the renderer’s inputs. The final value becomes brightness, just like (x+y) & 255.":"엔진의 render(pixel)은 그대로 둡니다. Forth 코드는 한 번만 분석하고, 좌표마다 스택을 비운 뒤 실행합니다. X와 Y는 엔진이 건넨 좌표를 넣고, 마지막 값은 밝기가 됩니다. 앞 장의 (x+y) & 255와 같은 그림인지 확인하세요."
@@ -44,13 +50,13 @@ function view(graphic=false,available=false){
 }
 let paused=false,frameTimer
 toggle.onclick=()=>{
-  if(index<14)return view(canvas.hidden,true)
+  if(index<17)return view(canvas.hidden,true)
   paused=!paused
   toggle.textContent=en?(paused?"Play":"Pause"):(paused?"재생":"일시정지")
   if(!paused){$("#trace").hidden=true;advance()}
 }
 canvas.onclick=e=>{
-  if(index<22 || !worker)return
+  if(index<25 || !worker)return
   if(!toggle.hidden && !paused)toggle.click()
   const r=canvas.getBoundingClientRect()
   worker.postMessage({x:Math.floor((e.clientX-r.left)*256/r.width),y:Math.floor((e.clientY-r.top)*256/r.height)})
@@ -59,7 +65,8 @@ const drafts=lessons.map(l=>l[3])
 let index=Number(sessionStorage.getItem("switchStep"))||0,worker,timer
 sessionStorage.removeItem("switchStep")
 const saved=localStorage.getItem("steps-v2")
-const done=new Set(saved?JSON.parse(saved):JSON.parse(localStorage.getItem("steps")||"[]").map(i=>i>=20?i+rendering.length:i))
+const previousSteps=saved?JSON.parse(saved):JSON.parse(localStorage.getItem("steps")||"[]").map(i=>i>=20?i+rendering.length:i)
+const done=new Set(JSON.parse(localStorage.getItem("steps-v3"))??previousSteps.map(i=>i>=12?i+3:i))
 function highlight(el,text,out=false,html=false){
   el.replaceChildren()
   let inTag=false
@@ -95,56 +102,74 @@ function advance(){
   },45)
 }
 function assembledCode(){
+  if(index>=8&&index<17)return logoFiles(index,lessons,drafts).worker
   return $("#base").textContent+"\n"+code.value
 }
 function showAssembly(){
-  const {js,firstLine}=main($("#base").textContent,code.value,index!==23&&index>=20,index===22||index>=24)
+  const logo=index<17
+  const project=logo?logoFiles(index,lessons,drafts):main($("#base").textContent,code.value,index!==26&&index>=23,index===25||index>=27)
+  const {firstLine}=project
+  const files=project.files??{"main.mjs":project.js}
   paint.style.counterReset=`line ${firstLine-1}`
-  if($("#assembly").open)highlight($("#assembly pre"),js,true)
-  const html=page(source.value,en)
+  if($("#assembly").open)highlight($("#assembly pre"),files["main.mjs"],true)
+  for(const [id,file] of [["parserFile","language.mjs"],["engineFile","engine.mjs"]]){
+    const panel=$("#"+id)
+    panel.hidden=$(`#runtime a[download="${file}"]`).hidden=!files[file]
+    if(panel.open&&files[file])highlight(panel.querySelector("pre"),files[file],true)
+  }
+  const html=page(source.value,en,logo,engineOnly(index))
   if($("#markup").open)highlight($("#markup pre"),html,true,true)
-  for(const [file,text] of [["main.mjs",js],["index.html",html]]){
+  for(const [file,text] of Object.entries({...files,"index.html":html})){
     const link=$(`#runtime a[download="${file}"]`)
     if(link.href)URL.revokeObjectURL(link.href)
     link.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}))
   }
 }
-for(const panel of [$("#assembly"),$("#markup")]){
+for(const panel of document.querySelectorAll("#runtime details[id]")){
   panel.ontoggle=()=>{if(panel.open)showAssembly()}
 }
 const editorLabel=$("#reset").previousSibling
 const originalLabel=editorLabel.textContent
 function explainRuntime(i){
-  $("#runtime").hidden=i<14
-  editorLabel.textContent=i<14?originalLabel:" main.mjs · run(source) "
-  if(i<14){
+  $("#runtime").hidden=i<8
+  editorLabel.textContent=i<8?originalLabel:i<12?" language.mjs · parse(source) ":engineOnly(i)?" engine.mjs · createTurtle(canvas) ":" main.mjs · run(source) "
+  if(i<8){
     paint.style.removeProperty("counter-reset")
     return
   }
   $("#projectTitle").textContent=en?"Build your own page":"내 폴더에서 실행하기"
   $("#projectFlow").textContent=rendering.includes(lessons[i])
     ?(en?"Test Canvas without Forth input. The drawing functions are in main.mjs.":"이번 장은 입력란을 비워 둡니다. main.mjs에서 직접 만든 그리기 함수로 Canvas부터 테스트합니다.")
-    :(i>=24?"Forth → run(source) → render(pixel) → display → Canvas":en?"Enter Forth → Run → run(source) → text output":"Forth 입력 → 실행 버튼 → run(source) → 결과 출력")
+    :(i>=27?"Forth → run(source) → render(pixel) → display → Canvas":en?"Enter Forth → Run → run(source) → text output":"Forth 입력 → 실행 버튼 → run(source) → 결과 출력")
   $("#projectSetup").textContent=en?"How to run locally":"파일 준비와 실행 방법"
   $("#projectInstructions").textContent=en?"Save both files next to metafrog.mjs from Setup. Run the command below in that folder, open the link and click Run. Replace both files and reload for each step.":"설치에서 받은 metafrog.mjs 옆에 아래 두 파일을 저장하세요. 해당 폴더에서 다음 명령을 실행하고 링크를 열어 실행 버튼을 누르세요. 단계마다 두 파일을 교체하고 새로고침합니다."
   $("#assembly summary").textContent=en?"View complete main.mjs":"main.mjs 전체 보기"
   $("#markup summary").textContent=en?"View index.html":"index.html 전체 보기"
-  $("#markup").open=$("#assembly").open=false
+  if(i<17){
+    $("#projectInstructions").textContent=en?"Save the listed files beside metafrog.mjs. Run the command below, open the link and click Run. Keep language.mjs during the engine chapter and both modules during integration.":"표시된 파일을 metafrog.mjs 옆에 저장하고 아래 명령을 실행한 뒤 링크를 여세요. 엔진 장에서는 language.mjs를, 연결 장에서는 language.mjs와 engine.mjs를 그대로 두고 나머지 파일만 교체하세요."
+    $("#projectFlow").textContent=i<12?"main.mjs → language.mjs → AST":engineOnly(i)?"main.mjs → engine.mjs → Canvas":"language.mjs → main.mjs → engine.mjs → Canvas"
+  }
+  $("#parserFile").open=$("#engineFile").open=$("#markup").open=$("#assembly").open=false
   showAssembly()
 }
 function run(){
   stop()
   paused=false
   worker=new Worker("worker.js",{type:"module"})
-  function finish({error,text,ok,commands}){
+  function finish({error,text,ok,bitmap}){
     stop()
-    const graphic=ok && index>=12 && index<14
-    view(graphic,graphic)
-    if(graphic)draw(canvas,commands)
+    const graphic=ok && !!bitmap
+    view(graphic,graphic&&!engineOnly(index))
+    if(graphic){
+      const ctx=canvas.getContext("2d")
+      ctx.clearRect(0,0,640,560)
+      ctx.drawImage(bitmap,0,0)
+      bitmap.close()
+    }
     badge.className=ok?"":"bad"
     badge.textContent=en?(error?"Error":ok?"✓ Match":"No match"):(error?"오류":ok?"✓ 매칭 성공":"불일치")
     if(error)error=local(error)
-    if(!error && index>=14)$("#result").textContent=text
+    if(!error && index>=17)$("#result").textContent=text
     else highlight($("#result"),error||text,true)
   }
   worker.onmessage=({data})=>{
@@ -167,12 +192,12 @@ function run(){
   }
   worker.onerror=e=>finish({error:e.message||"실행 오류"})
   timer=setTimeout(()=>finish({error:"실행 시간 초과"}),2000)
-  worker.postMessage({code:assembledCode(),source:source.value})
+  worker.postMessage({code:assembledCode(),source:source.value,turtle:index>=12&&index<17,engineOnly:engineOnly(index)})
 }
 let start,end
 const select=$(".layout:not(#examples) select")
 function progress(){
-  document.querySelectorAll("nav .chapter").forEach(h=>h.hidden=start!==14)
+  document.querySelectorAll("nav .chapter").forEach(h=>h.hidden=Number(h.dataset.first)<start||Number(h.dataset.first)>=end)
   const count=[...done].filter(i=>i>=start&&i<end).length
   $("progress").max=end-start
   $("progress").value=count
@@ -187,7 +212,8 @@ function show(i){
   index=i
   canvas.classList.remove("shader")
   canvas.width=640;canvas.height=560
-  $("label[for=source]").textContent=(i>=14?"Forth":"LOGO")+(en?" program":" 프로그램")
+  $("label[for=source]").textContent=(i>=17?"Forth":"LOGO")+(en?" program":" 프로그램")
+  $("label[for=source]").hidden=source.hidden=engineOnly(i)
   const [,title,intro,,task]=lessons[i]
   $("#logo").hidden=i<8||rendering.includes(lessons[i])
   $("main").classList.toggle("project",i>=8)
@@ -217,6 +243,7 @@ lessons.forEach(([title],i)=>{
   if(chapter){
     const h=document.createElement("h3")
     h.className="chapter"
+    h.dataset.first=i
     h.textContent=chapter[1]
     $("nav").append(h)
   }
@@ -226,11 +253,11 @@ lessons.forEach(([title],i)=>{
   $("nav").append(b)
 })
 source.oninput=code.oninput=()=>{
-  if(index>=14)showAssembly()
   stop()
   view()
   sources[index]=source.value
   highlight(paint,drafts[index]=code.value)
+  if(index>=8)showAssembly()
   badge.textContent=en?"Ready":"실행 전"
   badge.className=""
   $("#result").textContent=""
@@ -242,7 +269,7 @@ $("#reset").onclick=()=>{drafts[index]=lessons[index][3];sources[index]=lessons[
 $("#prev").onclick=()=>show(index-1)
 $("#next").onclick=()=>{
   done.add(index)
-  localStorage.setItem("steps-v2",JSON.stringify([...done]))
+  localStorage.setItem("steps-v3",JSON.stringify([...done]))
   if(index!==end-1)return show(index+1)
   progress()
   $("dialog h2").textContent=select.selectedOptions[0].text+" · "+$("#count").textContent
@@ -283,7 +310,7 @@ function course(){
   select.value=["logo","forth"].includes(location.hash.slice(1))?location.hash.slice(1):"basic"
   $("#guideTab").hash=select.value
   const previous=index
-  ;[start,end]=[[0,8],[8,14],[14,lessons.length]][select.selectedIndex]
+  ;[start,end]=[[0,8],[8,17],[17,lessons.length]][select.selectedIndex]
   show(previous>=start&&previous<end?previous:start)
 }
 select.onchange=()=>location.hash=select.value

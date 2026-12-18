@@ -240,7 +240,7 @@ evaluate({
 <a href="#examples/flow">Flow<span>시각 효과의 연결을 GPU 셰이더 코드로 변환합니다.</span></a>
 </div>
 <h2>단계별로 구현하려면</h2>
-<p>튜토리얼의 27개 실습은 세 과정으로 나뉩니다. <a href="#basic">MetaFrog 기초</a>에서 패턴 조합과 트리 변환을 익힌 뒤, <a href="#logo">LOGO</a>에서 중첩 명령을 실행하거나 <a href="#forth">Forth Shader</a>에서 스택 머신을 만들고 렌더링 엔진에 연결할 수 있습니다.</p>
+<p>튜토리얼의 30개 실습은 세 과정으로 나뉩니다. <a href="#basic">MetaFrog 기초</a>에서 패턴 조합과 트리 변환을 익힌 뒤, <a href="#logo">LOGO</a>에서 거북이 엔진을 만들어 언어와 연결하거나 <a href="#forth">Forth Shader</a>에서 스택 머신을 만들고 렌더링 엔진에 연결할 수 있습니다.</p>
 <p>OMeta, Ohm, Racket과의 설계 차이와 관련 연구는 <a href="#reading">더 읽어보기</a>에 정리했습니다.</p>
 </div>
 <div id="examples" class="wrap layout" hidden>
@@ -296,10 +296,11 @@ npm start</pre>
 <label id="step"></label><h1></h1><div id="intro"></div></section>
 <div id="logo" hidden><label for="source">LOGO 프로그램</label><textarea id="source" spellcheck="false"></textarea><details><summary>현재까지 만든 공통 코드</summary><pre id="base"></pre></details></div>
 <style>
+#source[hidden],label[for=source][hidden]{display:none}
 #runtime{margin:16px 0;padding:12px 16px;background:var(--mint);border-radius:10px;font-size:14px}
 #runtime p{margin:4px 0 8px}
 #runtime pre{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:12px}
-#runtime details:is(#markup,#assembly) pre{counter-reset:line}
+#runtime details[id] pre{counter-reset:line}
 #runtime pre>div{position:relative;padding-left:4ch;counter-increment:line}
 #runtime pre>div::before{content:counter(line);position:absolute;left:0;width:3ch;text-align:right;color:#63786e;user-select:none}
 #runtime summary{cursor:pointer;color:var(--leaf)}
@@ -313,8 +314,12 @@ npm start</pre>
 <a href="http://127.0.0.1:8000/" target="_blank">http://127.0.0.1:8000/ ↗</a>
 </details>
 <a download="index.html">index.html ↓</a> · <a download="main.mjs">main.mjs ↓</a>
+<a download="language.mjs" hidden>language.mjs ↓</a>
+<a download="engine.mjs" hidden>engine.mjs ↓</a>
 <details id="markup"><summary>index.html</summary><pre></pre></details>
 <details id="assembly"><summary>main.mjs</summary><pre></pre></details>
+<details id="parserFile" hidden><summary>language.mjs</summary><pre></pre></details>
+<details id="engineFile" hidden><summary>engine.mjs</summary><pre></pre></details>
 </section>
 <div class="lab">
 <article><div class="bar"><i>JS</i> editor.js<button id="reset" title="예제 초기화">↺　초기화</button></div>

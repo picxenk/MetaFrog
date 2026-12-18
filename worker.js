@@ -1,11 +1,6 @@
 import * as api from "./src/index.js"
 onmessage=({data})=>{
   try{
-    const commands=[]
-    const emit=op=>n=>{
-      if(commands.length>=10000 || !Number.isFinite(n) || Math.abs(n)>1e6)throw Error("그리기 범위 초과")
-      commands.push([op,n])
-    }
     function display(size,pixels){
       postMessage({pixels,size,time:0},[pixels.buffer])
       return render
@@ -34,10 +29,13 @@ onmessage=({data})=>{
       }
       return render
     }
-    const env={...api,source:data.source,forward:emit("move"),right:emit("turn"),render,display}
-    const result=Function(...Object.keys(env),`"use strict";\n${data.code}`)(...Object.values(env))
+    const env=data.engineOnly?{}:{...api,source:data.source,render,display}
+    if(data.turtle)env.canvas=new OffscreenCanvas(640,560)
+    const value=Function(...Object.keys(env),`"use strict";\n${data.code}`)(...Object.values(env))
+    const result=data.engineOnly?{ok:true}:value
     if(result===render)return
     if(typeof result?.ok!=="boolean")throw Error("return match(패턴, 입력)으로 결과를 반환하세요.")
-    postMessage({commands,text:JSON.stringify(result,(_,v)=>v===undefined?"undefined":v,2),ok:result.ok})
+    const bitmap=env.canvas?.transferToImageBitmap()
+    postMessage({bitmap,text:JSON.stringify(result,(_,v)=>v===undefined?"undefined":v,2),ok:result.ok},bitmap?[bitmap]:[])
   }catch(e){postMessage({error:String(e)})}
 }
