@@ -1,5 +1,7 @@
 import {projects,draw} from "./logo.js"
 import {forth} from "./forth.js"
+import {renderingLessons} from "./rendering.js"
+import {page,main} from "./shader-project.js"
 import { basics } from "./basics.js"
 const url=new URL(location.href)
 const lang=url.searchParams.get("lang")||localStorage.getItem("language")||"ko"
@@ -19,6 +21,17 @@ language.onchange=()=>{
 const lessons=[...basics]
 lessons.push(...projects,...forth)
 if(en)english.translateLessons(lessons)
+const rendering=renderingLessons(en)
+lessons.splice(20,0,...rendering)
+const chapters=[
+  [14,en?"01 · Language":"01 · 언어 만들기"],
+  [20,en?"02 · Rendering engine":"02 · 렌더링 엔진 만들기"],
+  [23,en?"03 · Integration":"03 · 언어와 엔진 연결하기"]
+]
+const shader=lessons[24]
+shader[5]="X Y +"
+shader[1]=en?"Replace JavaScript math with Forth":"밝기 계산을 Forth로 교체하기"
+shader[2]=en?"Keep render(pixel). Parse once, then start with an empty stack at each coordinate. X and Y push the renderer’s inputs. The final value becomes brightness, just like (x+y) & 255.":"엔진의 render(pixel)은 그대로 둡니다. Forth 코드는 한 번만 분석하고, 좌표마다 스택을 비운 뒤 실행합니다. X와 Y는 엔진이 건넨 좌표를 넣고, 마지막 값은 밝기가 됩니다. 앞 장의 (x+y) & 255와 같은 그림인지 확인하세요."
 const $=s=>document.querySelector(s)
 const source=$("#source"),canvas=$("main canvas"),toggle=$("#toggle")
 const sources=lessons.map(l=>l[5]??"")
@@ -37,7 +50,7 @@ toggle.onclick=()=>{
   if(!paused){$("#trace").hidden=true;advance()}
 }
 canvas.onclick=e=>{
-  if(index<21 || !worker)return
+  if(index<22 || !worker)return
   if(!toggle.hidden && !paused)toggle.click()
   const r=canvas.getBoundingClientRect()
   worker.postMessage({x:Math.floor((e.clientX-r.left)*256/r.width),y:Math.floor((e.clientY-r.top)*256/r.height)})
@@ -45,16 +58,25 @@ canvas.onclick=e=>{
 const drafts=lessons.map(l=>l[3])
 let index=Number(sessionStorage.getItem("switchStep"))||0,worker,timer
 sessionStorage.removeItem("switchStep")
-const done=new Set(JSON.parse(localStorage.getItem("steps")||"[]"))
-function highlight(el,text,out=false){
+const saved=localStorage.getItem("steps-v2")
+const done=new Set(saved?JSON.parse(saved):JSON.parse(localStorage.getItem("steps")||"[]").map(i=>i>=20?i+rendering.length:i))
+function highlight(el,text,out=false,html=false){
   el.replaceChildren()
+  let inTag=false
   for(const line of text.split("\n")){
     const row=document.createElement("div")
-    for(const t of line.match(/\/\/.*|"(?:\\.|[^"\\])*"|\/[^/]+\/|\w+|\s+|./gu)||[" "]){
+    const tokens=html?/<\/?!?[\w-]+|"(?:\\.|[^"\\])*"|[\w-]+|\s+|./gu:/\/\/.*|"(?:\\.|[^"\\])*"|\/[^/]+\/|\w+|\s+|./gu
+    for(const t of line.match(tokens)||[" "]){
       const s=document.createElement("span")
       s.textContent=t
       const colors=out?["#727883","#107e58","#a64c21","#285dbe"]:["#9299a7","#acd990","#ce9aff","#82cfff"]
-      s.style.color=t.startsWith("//")?colors[0]:/^["/]/.test(t)?colors[1]:/^(const|return|true|false|\d+)$/.test(t)?colors[2]:/^(match|map|lazy|not|capture|many|or)$/.test(t)?colors[3]:""
+      if(html){
+        if(t.startsWith("<"))inTag=true
+        s.style.color=!inTag?"":t.startsWith("<")||t===">"?colors[3]:t.startsWith('"')?colors[1]:colors[2]
+        if(t===">")inTag=false
+      }else{
+        s.style.color=t.startsWith("//")?colors[0]:/^["/]/.test(t)?colors[1]:/^(import|from|const|let|function|return|if|else|for|of|try|catch|throw|new|typeof|true|false|\d+)$/.test(t)?colors[2]:/^(match|map|lazy|not|capture|many|or|display|render|pixel|run)$/.test(t)?colors[3]:""
+      }
       row.append(s)
     }
     el.append(row)
@@ -71,6 +93,44 @@ function advance(){
     worker.postMessage({next:true})
     timer=setTimeout(()=>worker.onerror({message:"실행 시간 초과"}),3000)
   },45)
+}
+function assembledCode(){
+  return $("#base").textContent+"\n"+code.value
+}
+function showAssembly(){
+  const {js,firstLine}=main($("#base").textContent,code.value,index!==23&&index>=20,index===22||index>=24)
+  paint.style.counterReset=`line ${firstLine-1}`
+  if($("#assembly").open)highlight($("#assembly pre"),js,true)
+  const html=page(source.value,en)
+  if($("#markup").open)highlight($("#markup pre"),html,true,true)
+  for(const [file,text] of [["main.mjs",js],["index.html",html]]){
+    const link=$(`#runtime a[download="${file}"]`)
+    if(link.href)URL.revokeObjectURL(link.href)
+    link.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}))
+  }
+}
+for(const panel of [$("#assembly"),$("#markup")]){
+  panel.ontoggle=()=>{if(panel.open)showAssembly()}
+}
+const editorLabel=$("#reset").previousSibling
+const originalLabel=editorLabel.textContent
+function explainRuntime(i){
+  $("#runtime").hidden=i<14
+  editorLabel.textContent=i<14?originalLabel:" main.mjs · run(source) "
+  if(i<14){
+    paint.style.removeProperty("counter-reset")
+    return
+  }
+  $("#projectTitle").textContent=en?"Build your own page":"내 폴더에서 실행하기"
+  $("#projectFlow").textContent=rendering.includes(lessons[i])
+    ?(en?"Test Canvas without Forth input. The drawing functions are in main.mjs.":"이번 장은 입력란을 비워 둡니다. main.mjs에서 직접 만든 그리기 함수로 Canvas부터 테스트합니다.")
+    :(i>=24?"Forth → run(source) → render(pixel) → display → Canvas":en?"Enter Forth → Run → run(source) → text output":"Forth 입력 → 실행 버튼 → run(source) → 결과 출력")
+  $("#projectSetup").textContent=en?"How to run locally":"파일 준비와 실행 방법"
+  $("#projectInstructions").textContent=en?"Save both files next to metafrog.mjs from Setup. Run the command below in that folder, open the link and click Run. Replace both files and reload for each step.":"설치에서 받은 metafrog.mjs 옆에 아래 두 파일을 저장하세요. 해당 폴더에서 다음 명령을 실행하고 링크를 열어 실행 버튼을 누르세요. 단계마다 두 파일을 교체하고 새로고침합니다."
+  $("#assembly summary").textContent=en?"View complete main.mjs":"main.mjs 전체 보기"
+  $("#markup summary").textContent=en?"View index.html":"index.html 전체 보기"
+  $("#markup").open=$("#assembly").open=false
+  showAssembly()
 }
 function run(){
   stop()
@@ -95,9 +155,10 @@ function run(){
     }
     if(!data.pixels)return finish(data)
     clearTimeout(timer)
-    canvas.width=canvas.height=256
+    const size=data.size??256
+    canvas.width=canvas.height=size
     canvas.classList.add("shader")
-    canvas.getContext("2d").putImageData(new ImageData(data.pixels,256,256),0,0)
+    canvas.getContext("2d").putImageData(new ImageData(data.pixels,size,size),0,0)
     view(true,data.animated)
     toggle.textContent=en?(paused?"Play":"Pause"):(paused?"재생":"일시정지")
     badge.className=""
@@ -106,11 +167,12 @@ function run(){
   }
   worker.onerror=e=>finish({error:e.message||"실행 오류"})
   timer=setTimeout(()=>finish({error:"실행 시간 초과"}),2000)
-  worker.postMessage({code:$("#base").textContent+"\n"+code.value,source:source.value})
+  worker.postMessage({code:assembledCode(),source:source.value})
 }
 let start,end
 const select=$(".layout:not(#examples) select")
 function progress(){
+  document.querySelectorAll("nav .chapter").forEach(h=>h.hidden=start!==14)
   const count=[...done].filter(i=>i>=start&&i<end).length
   $("progress").max=end-start
   $("progress").value=count
@@ -127,20 +189,22 @@ function show(i){
   canvas.width=640;canvas.height=560
   $("label[for=source]").textContent=(i>=14?"Forth":"LOGO")+(en?" program":" 프로그램")
   const [,title,intro,,task]=lessons[i]
-  $("#logo").hidden=i<8
+  $("#logo").hidden=i<8||rendering.includes(lessons[i])
   $("main").classList.toggle("project",i>=8)
   $("#base").textContent=lessons[i][6]??""
   $("#logo details").hidden=!$("#base").textContent
   $("#logo details").open=false
   source.value=sources[i]
   view()
-  $("#step").textContent=`${select.value.toUpperCase()} · STEP ${String(i-start+1).padStart(2,"0")} / ${String(end-start).padStart(2,"0")}`
+  const chapter=chapters.findLast(([first])=>i>=first)
+  $("#step").textContent=`${chapter?.[1]??select.value.toUpperCase()} · STEP ${String(i-start+1).padStart(2,"0")} / ${String(end-start).padStart(2,"0")}`
   $("main h1").textContent=title
   $("#intro").textContent=intro
   $("#task").textContent=task
   $("#prev").disabled=i===start
   $("#next").textContent=en?(i===end-1?"Finish course ✓":"Next →"):(i===end-1?"과정 마치기　✓":"다음 단계　→")
   code.value=drafts[i]
+  explainRuntime(i)
   highlight(paint,code.value)
   code.scrollTop=code.scrollLeft=paint.scrollTop=paint.scrollLeft=0
   progress()
@@ -149,12 +213,20 @@ function show(i){
   window.scrollTo(0,0)
 }
 lessons.forEach(([title],i)=>{
+  const chapter=chapters.find(([first])=>first===i)
+  if(chapter){
+    const h=document.createElement("h3")
+    h.className="chapter"
+    h.textContent=chapter[1]
+    $("nav").append(h)
+  }
   const b=document.createElement("button")
   b.append(document.createElement("span"),title)
   b.onclick=()=>show(i)
   $("nav").append(b)
 })
 source.oninput=code.oninput=()=>{
+  if(index>=14)showAssembly()
   stop()
   view()
   sources[index]=source.value
@@ -170,7 +242,7 @@ $("#reset").onclick=()=>{drafts[index]=lessons[index][3];sources[index]=lessons[
 $("#prev").onclick=()=>show(index-1)
 $("#next").onclick=()=>{
   done.add(index)
-  localStorage.setItem("steps",JSON.stringify([...done]))
+  localStorage.setItem("steps-v2",JSON.stringify([...done]))
   if(index!==end-1)return show(index+1)
   progress()
   $("dialog h2").textContent=select.selectedOptions[0].text+" · "+$("#count").textContent
