@@ -1,6 +1,28 @@
 import * as api from "./src/index.js"
 onmessage=({data})=>{
   try{
+    if(data.flow){
+      const canvas=data.graphic?new OffscreenCanvas(512,512):null
+      const env={...api,canvas,source:data.source}
+      const {model,draw}=Function(...Object.keys(env),`"use strict";\n${data.code}`)(...Object.values(env))
+      if(!draw){
+        const text=model.glsl?JSON.stringify(model.graph,null,2)+"\n\n"+model.glsl:JSON.stringify(model,null,2)
+        postMessage({ok:true,text})
+        return
+      }
+      let seconds=0
+      function frame(mouse){
+        draw(seconds,mouse)
+        const image=canvas.transferToImageBitmap()
+        postMessage({image,graph:model.graph},[image])
+        seconds+=.045
+      }
+      onmessage=({data})=>{
+        try{frame(data.mouse)}catch(error){postMessage({error:String(error)})}
+      }
+      frame([.5,.5])
+      return
+    }
     function display(size,pixels){
       postMessage({pixels,size,time:0},[pixels.buffer])
       return render
