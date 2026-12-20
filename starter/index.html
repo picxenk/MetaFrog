@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetaFrog Starter</title>
+<style>
+  body { max-width: 32rem; margin: 3rem auto; padding: 0 1rem; font: 16px system-ui; color: #163a30 }
+  input, button { font: 1rem monospace; padding: .6rem }
+  button { cursor: pointer }
+  canvas { width: 100%; border-radius: .5rem }
+</style>
+<h1>MetaFrog Starter</h1>
+<p>COLOR red green blue · 0–255</p>
+<input id="source" aria-label="Source" value="COLOR 30 160 100" spellcheck="false">
+<button id="run">Run</button>
+<pre id="result" aria-live="polite"></pre>
+<canvas width="512" height="192"></canvas>
+<script type="module" src="./main.mjs"></script>
+</html>
